@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PORTAL 7 — O Último Caminho</title>
+  <!-- Conecta o arquivo de estilos (CSS) usando o Flask -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4" />
+</head>
+<body>
+  <!-- Fundo estrelado / atmosfera mágica -->
+  <div class="magic-backdrop" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       TELA 1: TELA INICIAL (Abertura do Jogo)
+       ========================================================= -->
+  <main id="start-screen" class="screen active">
+    <section class="start-card">
+      <!-- Portal mágico animado feito apenas com CSS -->
+      <div class="portal-emblem" aria-hidden="true">
+        <div class="portal-ring ring-outer"></div>
+        <div class="portal-ring ring-middle"></div>
+        <div class="portal-core">7</div>
+      </div>
+
+      <p class="eyebrow">Aventura Interativa com Inteligência Artificial</p>
+      <h1 class="game-title">PORTAL 7</h1>
+      <h2 class="game-subtitle">O Último Caminho</h2>
+
+      <p class="intro-text">
+        Você desperta sob um céu violeta desconhecido em <strong>Eldoria</strong>.
+        Para voltar ao mundo real, precisará atravessar três territórios misteriosos,
+        decifrar enigmas antigos e encontrar o lendário <strong>Portal 7</strong>.
+        Cada escolha molda o seu destino.
+      </p>
+
+      <div class="hero-setup">
+        <label for="player-name-input">Nome da Personagem Principal:</label>
+        <input
+          type="text"
+          id="player-name-input"
+          maxlength="24"
+          placeholder="Ex.: Lyra, Viajante..."
+          value="Lyra"
+        />
+      </div>
+
+      <button id="btn-start-game" class="btn btn-primary btn-glow" type="button">
+        ✨ Iniciar Nova Aventura
+      </button>
+
+      <div class="territory-preview">
+        <span>🌲 Floresta das Sombras</span>
+        <span>🏛️ Cidade dos Esquecidos</span>
+        <span>🌀 Reino dos Portais</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       TELA 2: TELA PRINCIPAL DO JOGO (Cenários, Mapa e Escolhas)
+       ========================================================= -->
+  <div id="game-screen" class="screen">
+    <!-- Barra superior com informações da personagem (HUD) -->
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <img
+          src="{{ url_for('static', filename='images/hero.jpg') }}"
+          alt="Retrato da personagem principal"
+          class="hero-avatar"
+        />
+        <div>
+          <strong class="hud-title">PORTAL 7</strong>
+          <small id="hud-hero-name">Personagem: Lyra</small>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">Pontuação</span>
+          <strong id="hud-score">0 pts</strong>
+        </div>
+
+        <div class="stat-pill progress-pill">
+          <span class="stat-label">Progresso</span>
+          <div class="progress-track">
+            <div id="hud-progress-bar" class="progress-fill" style="width: 10%;"></div>
+          </div>
+          <strong id="hud-progress-text">10%</strong>
+        </div>
+
+        <button id="btn-back-home" class="btn btn-ghost" type="button">
+          ↺ Reiniciar
+        </button>
+      </div>
+    </header>
+
+    <!-- Área principal dividida em coluna lateral + palco da história -->
+    <div class="game-layout">
+      <!-- Painel Esquerdo: Mapa dos 3 Territórios + Inventário -->
+      <aside class="side-panel">
+        <section class="panel-box">
+          <h3 class="panel-heading">🗺️ Mapa de Eldoria</h3>
+          <ul class="territory-map">
+            <li id="map-floresta" class="territory-node active-territory">
+              <span class="node-icon">🌲</span>
+              <div>
+                <strong>1. Floresta das Sombras</strong>
+                <small>Árvores sussurrantes e o primeiro enigma</small>
+              </div>
+            </li>
+            <li id="map-cidade" class="territory-node">
+              <span class="node-icon">🏛️</span>
+              <div>
+                <strong>2. Cidade dos Esquecidos</strong>
+                <small>Ruínas antigas e memórias perdidas</small>
+              </div>
+            </li>
+            <li id="map-portais" class="territory-node">
+              <span class="node-icon">🌀</span>
+              <div>
+                <strong>3. Reino dos Portais</strong>
+                <small>O santuário final rumo ao Portal 7</small>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel-box">
+          <h3 class="panel-heading">🎒 Inventário</h3>
+          <div id="inventory-list" class="inventory-grid">
+            <p class="empty-note">Nenhum objeto encontrado ainda.</p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Centro: Cenário Atual, Texto da História, Escolhas e Diálogo IA -->
+      <section class="story-stage">
+        <!-- Cartão visual do cenário -->
+        <article id="scene-card" class="scene-card theme-floresta">
+          <div class="scene-banner">
+            <span id="scene-territory-badge" class="territory-badge">
+              🌲 Floresta das Sombras
+            </span>
+            <span id="scene-mission-badge" class="mission-badge">
+              Missão: Despertar em Eldoria
+            </span>
+          </div>
+
+          <h2 id="scene-title" class="scene-title">
+            O Despertar sob a Névoa Violeta
+          </h2>
+
+          <!-- Cartão visual do personagem presente na cena -->
+          <div id="npc-spotlight" class="npc-spotlight">
+            <img
+              id="npc-portrait"
+              src="{{ url_for('static', filename='images/elowen.jpg') }}"
+              alt="Personagem da cena"
+              class="npc-portrait"
+            />
+            <div class="npc-info">
+              <span class="npc-label">Personagem na cena</span>
+              <strong id="npc-name">Elowen, Guardião da Floresta</strong>
+            </div>
+          </div>
+
+          <p id="scene-description" class="scene-description">
+            Você abre os olhos em uma clareira cercada por árvores gigantes que
+            brilham com uma luz azulada suave. À frente, uma trilha se divide em
+            dois caminhos, enquanto uma figura encapuzada observa você perto de
+            um arco de pedra antigo.
+          </p>
+
+          <!-- Mensagem de resposta para enigmas e requisitos de itens -->
+          <div id="choice-feedback" class="choice-feedback" hidden></div>
+
+          <!-- Botões de escolhas do jogador -->
+          <div class="choices-section">
+            <h3 class="choices-heading">O que você deseja fazer?</h3>
+            <div id="choices-container" class="choices-grid">
+              <button class="choice-btn" type="button">
+                🗣️ Aproximar-se e conversar com a figura encapuzada
+              </button>
+              <button class="choice-btn" type="button">
+                🔍 Examinar as runas brilhantes no arco de pedra
+              </button>
+              <button class="choice-btn" type="button">
+                🌲 Seguir pela trilha escura para dentro da floresta
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Área de Conversa com Personagens / IA -->
+        <section class="panel-box ai-chat-panel">
+          <div class="ai-header">
+            <h3 class="panel-heading">🔮 Diálogo com Personagens (IA)</h3>
+            <span id="ai-status-badge" class="ai-status-badge">IA Ativa</span>
+          </div>
+
+          <div id="chat-messages" class="chat-messages">
+            <div class="chat-bubble npc">
+              <strong>Elowen, Guardião da Floresta:</strong>
+              Saudações, viajante. Pergunte sobre os territórios, peça uma pista
+              para os enigmas ou diga o que gostaria de fazer em Eldoria!
+            </div>
+          </div>
+
+          <form id="chat-form" class="chat-input-row">
+            <input
+              type="text"
+              id="chat-input"
+              placeholder="Converse com o personagem, peça pistas ou pergunte sobre seu inventário..."
+              autocomplete="off"
+            />
+            <button id="chat-send-btn" class="btn btn-secondary" type="submit">
+              Enviar
+            </button>
+          </form>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <!-- Roteiro da história e motor lógico do jogo (Etapa 3 e 4) -->
+  <script src="{{ url_for('static', filename='js/story_data.js') }}?v=4"></script>
+  <script src="{{ url_for('static', filename='js/game.js') }}?v=4"></script>
+</body>
+</html>
